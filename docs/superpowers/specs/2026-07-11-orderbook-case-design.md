@@ -1,55 +1,54 @@
-# Orderbook Case Repository Design
+# 撮合引擎测试 Case 仓库设计
 
-## Goal
+## 目标
 
-Create a repository for documenting matching-engine test cases for a single
-spot trading pair. The repository should first organize large scenario
-categories, then break each category into detailed cases. Each detailed case
-should capture one order action, along with its structured input and expected
-output.
+建立一个用于沉淀撮合引擎测试 case 的仓库，范围限定为单个现货交易对。
+仓库的组织方式应当先定义大的情景类型，再在每个情景类型下细分详细
+case。每个详细 case 只描述一次订单动作，并同时提供结构化输入和预期
+输出。
 
-## Scope
+## 范围
 
-### In Scope
+### 包含范围
 
-- Single spot symbol only
-- Orderbook evolution only
-- Order actions:
-  - Limit order submission
-  - Market order submission
-  - Cancel order
-- One detailed case equals one order action
-- Expected output includes:
-  - Final orderbook state
-  - Trade details produced by that action
+- 只考虑单个现货品种
+- 只关注订单簿推演
+- 支持的订单动作：
+  - 限价单提交
+  - 市价单提交
+  - 撤单
+- 一个详细 case 只对应一次订单动作
+- 每个 case 的预期输出至少包含：
+  - 最终订单簿状态
+  - 本次动作产生的成交明细
 
-### Out of Scope
+### 不包含范围
 
-- Multi-symbol behavior
-- Account balance checks
-- Risk checks
-- Execution reports and external notifications
-- Matching-engine deployment or automation framework
-- Long multi-step replay cases as the primary unit
+- 多品种撮合行为
+- 账户余额校验
+- 风控校验
+- 成交回报、外部通知等外围输出
+- 撮合引擎部署与自动化执行框架
+- 以长序列回放为主要表达单元的 case
 
-## Repository Strategy
+## 仓库策略
 
-The repository should use a category-first documentation structure.
+仓库采用“按分类优先组织文档”的方式。
 
-- A top-level index describes the scenario taxonomy.
-- Each detailed case has a Markdown document for human-readable explanation.
-- Each detailed case also has a structured YAML file for machine-readable
-  inputs and expected outputs.
+- 顶层索引文档负责描述整体情景分类。
+- 每个详细 case 都有一份 Markdown 文档，用于人读和评审。
+- 每个详细 case 同时配套一份 YAML 文件，用于结构化保存输入与预期
+  输出。
 
-This structure optimizes for two goals at the same time:
+这样设计是为了同时满足两个目标：
 
-- Reviewers can read and discuss cases quickly in Markdown.
-- The data can later be reused for automation without rewriting the cases.
+- 评审者可以快速阅读和讨论 case 文档。
+- 后续如果要把 case 接到自动化校验流程中，不需要重写输入输出数据。
 
-## Repository Layout
+## 仓库目录
 
-In the layout example below, angle-bracket path segments are naming templates,
-not unresolved placeholders.
+下面的目录结构示意中，尖括号包裹的路径片段表示命名模板，不表示尚未
+完成的占位内容。
 
 ```text
 .
@@ -67,79 +66,76 @@ not unresolved placeholders.
         └── <case-id>.yaml
 ```
 
-### File Responsibilities
+### 文件职责
 
 - `README.md`
-  - Explain repository purpose, scope boundaries, and authoring conventions.
+  - 说明仓库目标、范围边界、编写规范。
 - `docs/scenarios.md`
-  - Act as the scenario index.
-  - List large scenario categories first.
-  - List detailed cases under each category.
+  - 作为情景总索引。
+  - 先列出大的情景类型。
+  - 再在每个类型下列出详细 case。
 - `cases/<category>/<case-id>.md`
-  - Explain the business intent of one case.
-  - Describe the rule being validated.
-  - Reference the matching YAML fixture.
+  - 描述单个 case 的业务意图。
+  - 说明该 case 主要验证哪条规则。
+  - 引用对应的 YAML fixture 文件。
 - `fixtures/<category>/<case-id>.yaml`
-  - Store the structured initial orderbook, action, expected trades, and
-    expected final orderbook.
+  - 保存结构化的初始订单簿、订单动作、预期成交明细和预期最终订单簿。
 
-## Scenario Taxonomy
+## 情景分类
 
-The first-level scenario categories should be:
+第一层情景类型建议固定为以下 6 类：
 
 1. `limit_order_book_entry`
-   - Limit order enters the book without immediate execution.
-   - Examples: empty book insert, passive buy insert, passive sell insert,
-     same-price queue append.
+   - 限价单进入订单簿，但不会立即成交。
+   - 例如：空盘口挂单、买单被动挂入、卖单被动挂入、同价位队尾追加。
 
 2. `limit_order_immediate_match`
-   - Limit order immediately matches against the opposite side.
-   - Examples: full fill, partial fill with remainder resting, single-level
-     match, stop at price boundary.
+   - 限价单进入后立即与对手盘撮合。
+   - 例如：完全成交、部分成交后剩余挂单、只吃掉单档、触达到价格边界后
+     停止。
 
 3. `market_order_immediate_match`
-   - Market order consumes resting liquidity immediately.
-   - Examples: single-level fill, multi-level sweep, partial fill when depth
-     is insufficient, no fill on empty book.
+   - 市价单立即吃掉对手盘流动性。
+   - 例如：单档完全成交、多档连续扫单、深度不足时只成交可成交部分、空
+     盘口下无成交。
 
 4. `price_time_priority`
-   - Cases focused on matching priority rules.
-   - Examples: better price executes first, earlier same-price order executes
-     first, later same-price order queues behind.
+   - 专门用于验证价格优先、时间优先规则。
+   - 例如：更优价格先成交、同价先挂先成交、同价后挂排队在后。
 
 5. `multi_level_sweep_and_remainder`
-   - Cases focused on cross-level sweeping and remainder handling.
-   - Examples: limit order sweeps multiple levels then rests, market order
-     sweeps available depth and stops, final book state after partial sweep.
+   - 专门用于验证跨档扫单和剩余处理。
+   - 例如：限价单扫过多档后剩余挂单、市价单扫完可用深度即停止、部分成
+     交后的订单簿剩余状态。
 
 6. `cancel_order`
-   - Cases focused on removing resting liquidity from the book.
-   - Examples: cancel untouched order, cancel partially filled remainder,
-     cancel non-best quote order, best quote changes after cancel.
+   - 专门用于验证订单从订单簿中移除的情景。
+   - 例如：撤掉未成交挂单、撤掉部分成交后的剩余挂单、撤掉非最优价挂单、
+     撤单后最优价变化。
 
-These categories are intended to stay stable while detailed cases expand over
-time.
+这些一级分类应尽量保持稳定，后续新增 case 时优先挂到现有分类下，而不
+是频繁新增顶层类型。
 
-## Detailed Case Unit
+## 详细 Case 粒度
 
-Each detailed case represents exactly one action.
+每个详细 case 只表示一次订单动作。
 
-### Allowed Detailed Case Shape
+### 允许的详细 Case 结构
 
-- One initial orderbook snapshot
-- One incoming action
-- One resulting trade list
-- One resulting orderbook snapshot
+- 一个初始订单簿快照
+- 一个订单动作
+- 一组成交明细结果
+- 一个最终订单簿快照
 
-### Why This Unit Size
+### 采用该粒度的原因
 
-- It keeps each rule isolated.
-- It makes failures easy to locate later.
-- It prevents long replay cases from mixing several rules together.
+- 便于把规则隔离开来，减少 case 之间相互干扰。
+- 后续如果发现异常，更容易定位是哪个动作、哪条规则出问题。
+- 避免长序列回放把多条规则混在同一个 case 里，导致难以分类和复用。
 
-## Detailed Case Template
+## 详细 Case 模板
 
-Each case should use the following logical fields:
+每个 case 应固定包含以下逻辑字段：
 
 - `case_id`
 - `title`
@@ -152,23 +148,23 @@ Each case should use the following logical fields:
 - `expected_book`
 - `notes`
 
-### Markdown Case Document
+### Markdown Case 文档
 
-Each `cases/<category>/<case-id>.md` file should contain:
+每个 `cases/<category>/<case-id>.md` 文件应包含：
 
-1. Basic metadata
-2. Plain-language scenario summary
-3. Rule focus
-4. Precondition summary
-5. Action summary
-6. Expected result summary
-7. Fixture reference
-8. Notes
+1. 基本元信息
+2. 场景摘要
+3. 规则关注点
+4. 前置条件摘要
+5. 动作摘要
+6. 预期结果摘要
+7. 对应 fixture 路径
+8. 备注
 
-### YAML Fixture Structure
+### YAML Fixture 结构
 
-Each `fixtures/<category>/<case-id>.yaml` file should use a stable structure
-similar to:
+每个 `fixtures/<category>/<case-id>.yaml` 文件都应使用稳定的数据结构，
+参考如下：
 
 ```yaml
 case_id: LMT-MATCH-001
@@ -221,11 +217,11 @@ notes:
   - Existing resting bid remains unchanged
 ```
 
-## Naming Conventions
+## 命名约定
 
-### Category Directory Names
+### 分类目录名
 
-Use lowercase snake_case names identical to the taxonomy values:
+分类目录统一使用小写 snake_case，并与一级分类值保持一致：
 
 - `limit_order_book_entry`
 - `limit_order_immediate_match`
@@ -234,11 +230,11 @@ Use lowercase snake_case names identical to the taxonomy values:
 - `multi_level_sweep_and_remainder`
 - `cancel_order`
 
-### Case IDs
+### Case ID
 
-Use a short stable prefix plus a zero-padded sequence number.
+`case_id` 使用“固定前缀 + 三位递增编号”的方式。
 
-Recommended prefixes:
+推荐前缀如下：
 
 - `LMT-BOOK-###`
 - `LMT-MATCH-###`
@@ -247,26 +243,26 @@ Recommended prefixes:
 - `SWEEP-###`
 - `CXL-###`
 
-Markdown and YAML filenames should use a lowercase slug derived from the case
-meaning, while `case_id` remains the canonical identifier inside the content.
+Markdown 文件名和 YAML 文件名建议使用小写 slug，表达该 case 的语义；
+而 `case_id` 作为内容中的主标识，保持稳定不变。
 
-## Authoring Principles
+## 编写原则
 
-- Prefer explicit snapshots over implied state.
-- Keep one rule focus per case.
-- Use stable field names across all fixtures.
-- Keep Markdown concise and discussion-friendly.
-- Keep YAML strict enough for later programmatic validation.
-- Add new detailed cases under existing top-level categories whenever possible.
+- 尽量使用显式快照，不依赖隐含状态。
+- 一个 case 只聚焦一条核心规则。
+- 所有 fixture 使用稳定一致的字段名。
+- Markdown 保持简洁，方便人工评审和讨论。
+- YAML 结构保持严格，方便后续程序化消费与校验。
+- 新增 case 时，优先挂入已有一级分类，除非确实出现了新的情景家族。
 
-## Success Criteria
+## 成功标准
 
-The repository design is successful if it supports the following workflow:
+如果这个仓库设计能够支持以下工作流，就说明设计是成功的：
 
-1. A reviewer can open `docs/scenarios.md` and understand the overall scenario
-   map.
-2. A reviewer can open one Markdown case and understand what rule it validates.
-3. A reviewer or tool can open one YAML fixture and reconstruct the exact
-   input and expected output.
-4. New cases can be added without changing the first-level taxonomy unless a
-   genuinely new scenario family appears.
+1. 评审者打开 `docs/scenarios.md` 后，能够快速理解整体情景地图。
+2. 评审者打开任意一个 Markdown case 后，能够理解该 case 想验证的规
+   则。
+3. 人或程序打开任意一个 YAML fixture 后，都能够重建准确的输入和预期
+   输出。
+4. 后续新增详细 case 时，不需要频繁调整一级分类结构，除非真的出现新
+   的规则域。
