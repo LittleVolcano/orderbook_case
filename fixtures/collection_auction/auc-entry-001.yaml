@@ -1,0 +1,50 @@
+case_id: AUC-ENTRY-001
+title: 集合竞价买单进入簿中
+category: collection_auction
+phase: collection_auction
+rule_focus: 订单进入集合竞价簿但不立即成交
+
+precondition:
+  symbol: ABC-USDT
+  initial_book:
+    bids:
+      - order_id: B-OLD-001
+        price: 98
+        qty: 4
+        ts: 100
+    asks:
+      - order_id: S-OLD-001
+        price: 102
+        qty: 5
+        ts: 101
+
+action:
+  type: submit_order
+  order:
+    order_id: B-NEW-001
+    side: buy
+    order_type: limit
+    price: 100
+    qty: 3
+    ts: 102
+
+expected_trades: []
+
+expected_book:
+  bids:
+    - order_id: B-NEW-001
+      price: 100
+      qty: 3
+      ts: 102
+    - order_id: B-OLD-001
+      price: 98
+      qty: 4
+      ts: 100
+  asks:
+    - order_id: S-OLD-001
+      price: 102
+      qty: 5
+      ts: 101
+
+notes:
+  - 集合竞价结束前不触发成交

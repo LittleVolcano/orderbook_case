@@ -1,0 +1,54 @@
+case_id: AUC-PRICE-001
+title: 集合竞价统一撮合价
+category: collection_auction
+phase: collection_auction
+rule_focus: 统一撮合价与成交量确定
+
+precondition:
+  symbol: ABC-USDT
+  initial_book:
+    bids:
+      - order_id: B-001
+        price: 100
+        qty: 4
+        ts: 100
+    asks:
+      - order_id: S-001
+        price: 99
+        qty: 2
+        ts: 101
+      - order_id: S-002
+        price: 100
+        qty: 2
+        ts: 102
+
+action:
+  type: submit_order
+  order:
+    order_id: S-NEW-001
+    side: sell
+    order_type: limit
+    price: 99
+    qty: 2
+    ts: 103
+
+expected_trades:
+  - bid_order_id: B-001
+    ask_order_id: S-001
+    price: 100
+    qty: 2
+  - bid_order_id: B-001
+    ask_order_id: S-NEW-001
+    price: 100
+    qty: 2
+
+expected_book:
+  bids: []
+  asks:
+    - order_id: S-002
+      price: 100
+      qty: 2
+      ts: 102
+
+notes:
+  - 统一价格下成交量为 4

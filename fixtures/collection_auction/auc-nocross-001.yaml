@@ -1,0 +1,50 @@
+case_id: AUC-NOCROSS-001
+title: 集合竞价无交叉不成交
+category: collection_auction
+phase: collection_auction
+rule_focus: 买卖盘无交叉时的挂单保留
+
+precondition:
+  symbol: ABC-USDT
+  initial_book:
+    bids:
+      - order_id: B-001
+        price: 95
+        qty: 4
+        ts: 100
+    asks:
+      - order_id: S-001
+        price: 101
+        qty: 5
+        ts: 101
+
+action:
+  type: submit_order
+  order:
+    order_id: B-NEW-002
+    side: buy
+    order_type: limit
+    price: 97
+    qty: 2
+    ts: 102
+
+expected_trades: []
+
+expected_book:
+  bids:
+    - order_id: B-NEW-002
+      price: 97
+      qty: 2
+      ts: 102
+    - order_id: B-001
+      price: 95
+      qty: 4
+      ts: 100
+  asks:
+    - order_id: S-001
+      price: 101
+      qty: 5
+      ts: 101
+
+notes:
+  - 买卖盘无交叉，因此不产生成交

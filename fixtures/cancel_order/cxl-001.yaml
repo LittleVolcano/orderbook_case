@@ -1,0 +1,44 @@
+case_id: CXL-001
+title: 撤单后最优价变化
+category: cancel_order
+phase: continuous_auction
+rule_focus: 撤单后订单簿最优价变化
+
+precondition:
+  symbol: ABC-USDT
+  initial_book:
+    bids:
+      - order_id: B-001
+        price: 99
+        qty: 4
+        ts: 150
+    asks:
+      - order_id: S-DEL-001
+        price: 100
+        qty: 2
+        ts: 151
+      - order_id: S-002
+        price: 101
+        qty: 3
+        ts: 152
+
+action:
+  type: cancel_order
+  order_id: S-DEL-001
+
+expected_trades: []
+
+expected_book:
+  bids:
+    - order_id: B-001
+      price: 99
+      qty: 4
+      ts: 150
+  asks:
+    - order_id: S-002
+      price: 101
+      qty: 3
+      ts: 152
+
+notes:
+  - 撤单后最优卖价变化为 101

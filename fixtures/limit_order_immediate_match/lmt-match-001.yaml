@@ -1,0 +1,46 @@
+case_id: LMT-MATCH-001
+title: 限价买单全额成交
+category: limit_order_immediate_match
+phase: continuous_auction
+rule_focus: 限价单立即撮合
+
+precondition:
+  symbol: ABC-USDT
+  initial_book:
+    bids:
+      - order_id: B-OLD-001
+        price: 99
+        qty: 2
+        ts: 110
+    asks:
+      - order_id: S-OLD-001
+        price: 101
+        qty: 3
+        ts: 111
+
+action:
+  type: submit_order
+  order:
+    order_id: B-NEW-002
+    side: buy
+    order_type: limit
+    price: 101
+    qty: 3
+    ts: 112
+
+expected_trades:
+  - bid_order_id: B-NEW-002
+    ask_order_id: S-OLD-001
+    price: 101
+    qty: 3
+
+expected_book:
+  bids:
+    - order_id: B-OLD-001
+      price: 99
+      qty: 2
+      ts: 110
+  asks: []
+
+notes:
+  - 新买单与最优卖单按同价成交

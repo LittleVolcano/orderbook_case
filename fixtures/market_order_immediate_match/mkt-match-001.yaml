@@ -1,0 +1,65 @@
+case_id: MKT-MATCH-001
+title: 市价买单连续扫单
+category: market_order_immediate_match
+phase: continuous_auction
+rule_focus: 市价单立即撮合
+
+precondition:
+  symbol: ABC-USDT
+  initial_book:
+    bids:
+      - order_id: B-OLD-001
+        price: 98
+        qty: 4
+        ts: 120
+    asks:
+      - order_id: S-001
+        price: 100
+        qty: 2
+        ts: 121
+      - order_id: S-002
+        price: 101
+        qty: 3
+        ts: 122
+      - order_id: S-003
+        price: 102
+        qty: 4
+        ts: 123
+
+action:
+  type: submit_order
+  order:
+    order_id: B-MKT-001
+    side: buy
+    order_type: market
+    qty: 6
+    ts: 124
+
+expected_trades:
+  - bid_order_id: B-MKT-001
+    ask_order_id: S-001
+    price: 100
+    qty: 2
+  - bid_order_id: B-MKT-001
+    ask_order_id: S-002
+    price: 101
+    qty: 3
+  - bid_order_id: B-MKT-001
+    ask_order_id: S-003
+    price: 102
+    qty: 1
+
+expected_book:
+  bids:
+    - order_id: B-OLD-001
+      price: 98
+      qty: 4
+      ts: 120
+  asks:
+    - order_id: S-003
+      price: 102
+      qty: 3
+      ts: 123
+
+notes:
+  - 市价单优先消耗卖盘最优价

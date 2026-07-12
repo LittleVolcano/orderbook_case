@@ -1,0 +1,66 @@
+case_id: SWEEP-001
+title: 跨档扫单后剩余挂单
+category: multi_level_sweep_and_remainder
+phase: continuous_auction
+rule_focus: 限价单跨档扫单后剩余挂单
+
+precondition:
+  symbol: ABC-USDT
+  initial_book:
+    bids:
+      - order_id: B-OLD-001
+        price: 98
+        qty: 4
+        ts: 140
+    asks:
+      - order_id: S-001
+        price: 100
+        qty: 2
+        ts: 141
+      - order_id: S-002
+        price: 101
+        qty: 2
+        ts: 142
+      - order_id: S-003
+        price: 102
+        qty: 4
+        ts: 143
+
+action:
+  type: submit_order
+  order:
+    order_id: B-SWEEP-001
+    side: buy
+    order_type: limit
+    price: 102
+    qty: 9
+    ts: 144
+
+expected_trades:
+  - bid_order_id: B-SWEEP-001
+    ask_order_id: S-001
+    price: 100
+    qty: 2
+  - bid_order_id: B-SWEEP-001
+    ask_order_id: S-002
+    price: 101
+    qty: 2
+  - bid_order_id: B-SWEEP-001
+    ask_order_id: S-003
+    price: 102
+    qty: 4
+
+expected_book:
+  bids:
+    - order_id: B-SWEEP-001
+      price: 102
+      qty: 1
+      ts: 144
+    - order_id: B-OLD-001
+      price: 98
+      qty: 4
+      ts: 140
+  asks: []
+
+notes:
+  - 入簿前先扫单，扫完后剩余部分继续挂入买盘

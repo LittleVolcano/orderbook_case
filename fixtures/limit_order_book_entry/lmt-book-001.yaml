@@ -1,0 +1,50 @@
+case_id: LMT-BOOK-001
+title: 被动买单挂入
+category: limit_order_book_entry
+phase: continuous_auction
+rule_focus: 不立即成交的限价单入簿
+
+precondition:
+  symbol: ABC-USDT
+  initial_book:
+    bids:
+      - order_id: B-OLD-001
+        price: 99
+        qty: 2
+        ts: 100
+    asks:
+      - order_id: S-OLD-001
+        price: 101
+        qty: 5
+        ts: 101
+
+action:
+  type: submit_order
+  order:
+    order_id: B-NEW-001
+    side: buy
+    order_type: limit
+    price: 100
+    qty: 3
+    ts: 102
+
+expected_trades: []
+
+expected_book:
+  bids:
+    - order_id: B-NEW-001
+      price: 100
+      qty: 3
+      ts: 102
+    - order_id: B-OLD-001
+      price: 99
+      qty: 2
+      ts: 100
+  asks:
+    - order_id: S-OLD-001
+      price: 101
+      qty: 5
+      ts: 101
+
+notes:
+  - 限价买单价格低于最优卖价，因此不成交

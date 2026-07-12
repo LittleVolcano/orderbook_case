@@ -1,12 +1,40 @@
 # 撮合情景索引
 
-这个文档用于维护一级情景分类，以及每个分类下的详细 case 索引。
+这个文档用于维护 `集合竞价` 和 `连续竞价` 两大部分的详细 case 索引。
 
 ## 使用约定
 
-- 先按一级情景分类归档，再补详细 case。
+- 先按撮合阶段归档，再补详细 case。
 - 一个详细 case 只描述一次订单动作。
-- `status` 建议使用：`backlog`、`draft`、`reviewed`。
+- `status` 建议使用：`draft`、`reviewed`。
+
+## 集合竞价
+
+说明：集合竞价阶段关注的是累计委托进入、统一撮合价确定，以及无交叉时的挂单保留。
+
+建议覆盖：
+
+- 进入集合竞价簿但尚未触发撮合的订单
+- 统一撮合价在最大成交量下的确定
+- 交叉不足时全部保留、不发生成交
+
+| case_id | 标题 | rule_focus | fixture | status |
+| --- | --- | --- | --- | --- |
+| AUC-ENTRY-001 | 集合竞价买单进入簿中 | 订单进入集合竞价簿但不立即成交 | fixtures/collection_auction/auc-entry-001.yaml | draft |
+| AUC-PRICE-001 | 集合竞价最大成交量定价 | 统一撮合价与成交量确定 | fixtures/collection_auction/auc-price-001.yaml | draft |
+| AUC-NOCROSS-001 | 集合竞价无交叉不成交 | 买卖盘无交叉时的挂单保留 | fixtures/collection_auction/auc-nocross-001.yaml | draft |
+
+## 连续竞价
+
+说明：连续竞价阶段关注的是价格优先、时间优先、立即撮合、跨档扫单和撤单。
+
+建议覆盖：
+
+- 被动挂单进入订单簿
+- 限价单立即成交或部分成交
+- 市价单连续扫单
+- 同价位按时间优先撮合
+- 撤单后盘口变化
 
 ## 1. limit_order_book_entry
 
@@ -22,7 +50,7 @@
 
 | case_id | 标题 | rule_focus | fixture | status |
 | --- | --- | --- | --- | --- |
-| 待补充 | - | 不立即成交的限价单入簿 | - | backlog |
+| LMT-BOOK-001 | 被动买单挂入 | 不立即成交的限价单入簿 | fixtures/limit_order_book_entry/lmt-book-001.yaml | draft |
 
 ## 2. limit_order_immediate_match
 
@@ -38,7 +66,7 @@
 
 | case_id | 标题 | rule_focus | fixture | status |
 | --- | --- | --- | --- | --- |
-| 待补充 | - | 限价单立即撮合 | - | backlog |
+| LMT-MATCH-001 | 限价买单全额成交 | 限价单立即撮合 | fixtures/limit_order_immediate_match/lmt-match-001.yaml | draft |
 
 ## 3. market_order_immediate_match
 
@@ -54,7 +82,7 @@
 
 | case_id | 标题 | rule_focus | fixture | status |
 | --- | --- | --- | --- | --- |
-| 待补充 | - | 市价单立即撮合 | - | backlog |
+| MKT-MATCH-001 | 市价买单连续扫单 | 市价单立即撮合 | fixtures/market_order_immediate_match/mkt-match-001.yaml | draft |
 
 ## 4. price_time_priority
 
@@ -69,7 +97,7 @@
 
 | case_id | 标题 | rule_focus | fixture | status |
 | --- | --- | --- | --- | --- |
-| 待补充 | - | 价格优先与时间优先 | - | backlog |
+| PRIO-001 | 同价位时间优先 | 价格优先与时间优先 | fixtures/price_time_priority/prio-001.yaml | draft |
 
 ## 5. multi_level_sweep_and_remainder
 
@@ -84,7 +112,7 @@
 
 | case_id | 标题 | rule_focus | fixture | status |
 | --- | --- | --- | --- | --- |
-| 待补充 | - | 跨档扫单与剩余处理 | - | backlog |
+| SWEEP-001 | 跨档扫单后剩余挂单 | 跨档扫单与剩余处理 | fixtures/multi_level_sweep_and_remainder/sweep-001.yaml | draft |
 
 ## 6. cancel_order
 
@@ -99,4 +127,4 @@
 
 | case_id | 标题 | rule_focus | fixture | status |
 | --- | --- | --- | --- | --- |
-| 待补充 | - | 撤单与订单簿更新 | - | backlog |
+| CXL-001 | 撤单后最优价变化 | 撤单与订单簿更新 | fixtures/cancel_order/cxl-001.yaml | draft |

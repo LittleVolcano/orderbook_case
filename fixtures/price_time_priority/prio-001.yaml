@@ -1,0 +1,57 @@
+case_id: PRIO-001
+title: 同价位时间优先
+category: price_time_priority
+phase: continuous_auction
+rule_focus: 同价位先挂先成交
+
+precondition:
+  symbol: ABC-USDT
+  initial_book:
+    bids:
+      - order_id: B-OLD-001
+        price: 98
+        qty: 4
+        ts: 130
+    asks:
+      - order_id: S-OLD
+        price: 100
+        qty: 2
+        ts: 131
+      - order_id: S-NEW
+        price: 100
+        qty: 3
+        ts: 132
+
+action:
+  type: submit_order
+  order:
+    order_id: B-MKT-PRIO-001
+    side: buy
+    order_type: market
+    qty: 4
+    ts: 133
+
+expected_trades:
+  - bid_order_id: B-MKT-PRIO-001
+    ask_order_id: S-OLD
+    price: 100
+    qty: 2
+  - bid_order_id: B-MKT-PRIO-001
+    ask_order_id: S-NEW
+    price: 100
+    qty: 2
+
+expected_book:
+  bids:
+    - order_id: B-OLD-001
+      price: 98
+      qty: 4
+      ts: 130
+  asks:
+    - order_id: S-NEW
+      price: 100
+      qty: 1
+      ts: 132
+
+notes:
+  - 较早时间戳的卖单优先成交
