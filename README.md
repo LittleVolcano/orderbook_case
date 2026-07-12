@@ -31,8 +31,8 @@
 | --- | --- |
 | `README.md` | 仓库总说明，定义目标、范围、目录和扩展方式 |
 | `docs/scenarios.md` | 情景总索引，先列一级分类，再列详细 case |
-| `cases/` | 存放按撮合阶段组织的 Markdown case 文档，当前分为 `collection_auction/` 和 `continuous_auction/` |
-| `fixtures/` | 存放按撮合阶段组织的 YAML fixture，和 case 文档一一对应 |
+| `cases/` | 存放按分类组织的 Markdown case 文档 |
+| `fixtures/` | 存放按分类组织的 YAML fixture，和 case 文档一一对应 |
 | `docs/superpowers/specs/` | 设计 spec 文档 |
 | `docs/superpowers/plans/` | 实施计划文档 |
 | `engines/` | 未来扩展目录，用于放多个撮合引擎实现；本次不创建 |
@@ -42,8 +42,8 @@
 新增一个 case 时，保持 Markdown 文档和 YAML fixture 一一对应：
 
 1. 先在 `docs/scenarios.md` 中找到对应的撮合阶段和 case。
-2. 在 `cases/collection_auction/` 或 `cases/continuous_auction/` 下新增对应的 Markdown case 文档。
-3. 在 `fixtures/collection_auction/` 或 `fixtures/continuous_auction/` 下新增同名 YAML fixture。
+2. 在对应的 `cases/` 子目录下新增对应的 Markdown case 文档。
+3. 在对应的 `fixtures/` 子目录下新增同名 YAML fixture。
 4. 确保两份文件里的 `case_id`、场景描述、输入和预期输出保持一致。
 
 建议 Markdown case 文档包含这些字段：
